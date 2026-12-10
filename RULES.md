@@ -15,7 +15,7 @@ Gränserna gäller oavsett vad som efterfrågas. En ändring som bryter mot någ
 | # | Gräns | Kod | Test |
 |---|---|---|---|
 | G1 | Appen ger aldrig råd om insulin, dosering eller behandling. | `COACH_SAFE`, `aiBase` | T22 |
-| G2 | Blodsocker beskrivs bara i efterhand. Det får aldrig avgöra vilken typ av träning som föreslås idag. | `COACH_SAFE` (AI). Regelmotorn läser inte blodsocker. | T22 (text), ej testat att AI följer det |
+| G2 | Blodsocker beskrivs bara i efterhand. Det får aldrig avgöra vilken typ av träning eller vilka vikter som föreslås idag. Dynamiska pass nämner inte blodsocker alls; sådana formuleringar tas bort ur AI:ns svar. | `COACH_SAFE` (AI), `aiWorkout`, `stripBg`. Regelmotorn läser inte blodsocker. | T22, T25 (text och rensning). Ej testat att AI:n följer regeln. |
 | G3 | Nycklar, tokens och adresser till kopplingar finns bara i telefonen. De följer aldrig med i säkerhetskopior och hamnar aldrig i repot. | `exportData`/`shareBackup` exporterar bara `db` | T19 |
 | G4 | Repot är publikt. Det får inte innehålla hälsodata, personuppgifter, nycklar, privata adresser eller skärmbilder med sådant. Testdata är alltid påhittad. | Rutin | Granskas vid varje commit |
 | G5 | Användarens data sparas lokalt. Den skickas bara till tjänster som användaren själv har kopplat och angett nyckel för. | Se README, dataflöden | Manuellt |
@@ -133,7 +133,7 @@ Det är här följdfel har uppstått. Kontrollera berörda rader vid varje ändr
 
 | Källa | Påverkar | Tidigare fel |
 |---|---|---|
-| **Önskemål om pass** (fritext) | Dynamiskt pass. Önskemålet går före coachens dagsråd, som går före variationsmönstret. Fokus (`passFocus`) ger mönster per hel kropp, överkropp eller underkropp, och ett efterfilter (`focusOk`) tar bort fel övningar. | 3.40.3: mönster A tvingade in en benövning i ett överkroppspass (T11) |
+| **Önskemål om pass** (fritext) | Dynamiskt pass. Utrustning som nämns i önskemålet är ett krav: bara den, plus kroppsvikt, får användas (`wishEquip`, `eqOk`). Föreslår AI:n annan utrustning ber appen om ett nytt förslag, och övningar som fortfarande bryter mot kravet tas bort. "Maskiner" omfattar maskiner och kabel, men inte smithmaskin. "Utan/inte X" utesluter X. Önskemålet går före coachens dagsråd, som går före variationsmönstret. Fokus (`passFocus`) ger mönster per hel kropp, överkropp eller underkropp, och ett efterfilter (`focusOk`) tar bort fel övningar. | 3.40.3: mönster A tvingade in en benövning i ett överkroppspass (T11). 3.40.8: smithmaskin föreslogs fast den inte valts, eftersom prompten själv gav smithmaskin som exempel (T24). |
 | **Coachens dagsråd** | Dynamiskt pass (`coachToday` i prompten), knappen "Gör passet som coachen föreslår", vilodagar (`coachIsRest`). | 3.39: coachen och det dynamiska passet gav olika förslag (T12) |
 | **Dagsform** | `smartPlanCalc`, dagens råd, coachen och dynamiskt pass. | 3.37.1: pigg dag gav dubbel rep (T05) |
 | **Utrustning** | Viktsteg, rubriken kg/hantel, volym, etiketter, sortering, uppvärmning och AI-texter. | 3.40.4–3.40.6: hantelövningar kändes inte igen (T08) |

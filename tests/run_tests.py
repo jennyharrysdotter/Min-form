@@ -315,6 +315,41 @@ def t23(pg, url):
     check(pg.evaluate("() => readyHint()") == "Beräknas efter 4 nätter (1 av 4)", "fel text: %s" % pg.evaluate("() => readyHint()"))
 
 
+EQ_MOCK = """window.__p=[];window.aiCall=async(base,user,json)=>{window.__p.push(user);
+return {name:'Helkropp',why:'Vikter efter dagsform och blodsocker. Bra variation.',exercises:[{name:'Knäböj i smithmaskin',sets:3,reps:'6–8',kg:'52.5',note:'Öka till 52,5 kg om dagsform och blodsocker tillåter.'},{name:'Hantelpress på plan bänk',sets:3,reps:'8–10',kg:'15',note:'Om blodsockret är lågt, ta det lugnt.'},{name:'Skivstångsrodd',sets:3,reps:'8–10',kg:'45',note:'Strikt form.'},{name:'Sidolyft med kabel',sets:3,reps:'10',kg:'5'},{name:'Bulgarian split squat (med kroppsvikt)',sets:3,reps:'8–10'}]}}"""
+
+
+@test("T24", "Utrustning i önskemålet är ett krav – ingen smithmaskin om den inte valts")
+def t24(pg, url):
+    boot(pg, url, setup="localStorage.setItem('minform_ai',JSON.stringify({key:'sk-test'}));db.train={mode:'dynamic',archive:[]};" + hist_js([(3, [("Bänkpress", [(40, 8)], None)])]))
+    pg.evaluate("() => {" + EQ_MOCK + "; show('train'); trainModeRender(); }")
+    pg.wait_for_timeout(300)
+    pg.fill("#aiWish", "Helkropp, skivstång, hantlar, kabel, kroppsvikt")
+    pg.evaluate("() => aiWorkout()")
+    pg.wait_for_timeout(1500)
+    ps = pg.evaluate("() => window.__p")
+    check("använd ENDAST skivstång, hantlar, kabel, kroppsvikt" in ps[0] and "smithmaskin" in ps[0].split("UTRUSTNING:")[1][:200], "prompten begränsar inte utrustningen")
+    check(len(ps) == 2 and "Knäböj i smithmaskin" in ps[1], "inget nytt försök när fel utrustning föreslogs")
+    body = pg.inner_text("#aiBody")
+    check("smithmaskin" not in body.lower(), "smithmaskin finns kvar i förslaget")
+    check("Skivstångsrodd" in body and "Sidolyft med kabel" in body and "Bulgarian" in body, "tillåtna övningar togs bort")
+    r = pg.evaluate("() => [wishEquip('Överkropp').allow, [...wishEquip('Maskiner, inte smithmaskin').deny], eqOk('Knäböj i smithmaskin', wishEquip('hantlar utan smithmaskin'))]")
+    check(r == [None, ["smith"], False], "tolkningen av önskemål är fel: %s" % r)
+
+
+@test("T25", "Passförslag nämner aldrig blodsocker")
+def t25(pg, url):
+    boot(pg, url, setup="localStorage.setItem('minform_ai',JSON.stringify({key:'sk-test'}));db.train={mode:'dynamic',archive:[]};" + hist_js([(3, [("Bänkpress", [(40, 8)], None)])]))
+    pg.evaluate("() => {" + EQ_MOCK + "; show('train'); trainModeRender(); }")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => aiWorkout()")
+    pg.wait_for_timeout(1500)
+    check("Nämn aldrig blodsocker" in pg.evaluate("() => window.__p[0]"), "prompten förbjuder inte blodsocker")
+    body = pg.inner_text("#aiBody")
+    check(not re.search("blodsocker|glukos", body, re.I), "blodsocker nämns i förslaget: %s" % body[:300])
+    check("Öka till 52,5 kg om dagsform tillåter." in body, "tipset blev fel efter rensning")
+
+
 def main(argv):
     want = [a.upper() for a in argv] or list(TESTS)
     httpd, url = serve()
