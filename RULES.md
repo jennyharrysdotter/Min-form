@@ -15,7 +15,7 @@ Gränserna gäller oavsett vad som efterfrågas. En ändring som bryter mot någ
 | # | Gräns | Kod | Test |
 |---|---|---|---|
 | G1 | Appen ger aldrig råd om insulin, dosering eller behandling. | `COACH_SAFE`, `aiBase` | T22 |
-| G2 | Blodsocker beskrivs bara i efterhand. Det får aldrig avgöra vilken typ av träning eller vilka vikter som föreslås idag. Dynamiska pass nämner inte blodsocker alls; sådana formuleringar tas bort ur AI:ns svar. | `COACH_SAFE` (AI), `aiWorkout`, `stripBg`. Regelmotorn läser inte blodsocker. | T22, T25 (text och rensning). Ej testat att AI:n följer regeln. |
+| G2 | Blodsockerhistoriken är en avsedd del av analysen. Den skickas till coachen, passanalysen och dynamiska pass (`bgAi`), så att AI:n kan se mönster, till exempel svajigt eller högt blodsocker kring vissa pass. Enligt nuvarande instruktion (`COACH_SAFE`) beskrivs mönstren i efterhand, och AI:n väljer inte typ av träning idag enbart utifrån blodsocker. Rad 3.40.8 tog felaktigt bort blodsocker ur passförslagen. Det återställdes i 3.40.9. | `bgAi`, `aiTrainingContext`, `COACH_SAFE`. Regelmotorn (`smartPlanCalc`) läser inte blodsocker. | T22, T25. Ej testat hur AI:n använder uppgifterna. |
 | G3 | Nycklar, tokens och adresser till kopplingar finns bara i telefonen. De följer aldrig med i säkerhetskopior och hamnar aldrig i repot. | `exportData`/`shareBackup` exporterar bara `db` | T19 |
 | G4 | Repot är publikt. Det får inte innehålla hälsodata, personuppgifter, nycklar, privata adresser eller skärmbilder med sådant. Testdata är alltid påhittad. | Rutin | Granskas vid varje commit |
 | G5 | Användarens data sparas lokalt. Den skickas bara till tjänster som användaren själv har kopplat och angett nyckel för. | Se README, dataflöden | Manuellt |

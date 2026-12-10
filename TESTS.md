@@ -14,7 +14,7 @@ Testerna startar appen på en lokal webbserver i en vanlig Chromium-webbläsare 
 
 **Rutin vid ändring:** kör alla tester före varje publicering. Ett väsentligt fel som rättas ska få ett nytt testfall här och, när det går, ett körbart test i `tests/run_tests.py`. Har testerna inte kunnat köras ska det framgå i redovisningen av ändringen. En testbeskrivning räknas inte som ett genomfört test.
 
-**Senaste körning:** 2026-12-10 mot version 3.40.8: 25 av 25 godkända. T24 och T25 underkände version 3.40.7, alltså fångar de felet. Samma dag gjordes en kontroll av att testerna faktiskt kan upptäcka fel. Fem fel planterades i en kopia av appen (fokusfiltret, hantelpar, extra rep på pigg dag, tidsformat för blodsocker och säkerhetstexten). Testerna T05, T08, T11, T13 och T22 underkände alla fem.
+**Senaste körning:** 2026-12-10 mot version 3.40.9: 25 av 25 godkända. T24 underkände version 3.40.7 och T25 underkänner 3.40.8, alltså fångar de felen. Samma dag gjordes en kontroll av att testerna faktiskt kan upptäcka fel. Fem fel planterades i en kopia av appen (fokusfiltret, hantelpar, extra rep på pigg dag, tidsformat för blodsocker och säkerhetstexten). Testerna T05, T08, T11, T13 och T22 underkände alla fem.
 
 ## Prioritet
 
@@ -50,7 +50,7 @@ Testerna startar appen på en lokal webbserver i en vanlig Chromium-webbläsare 
 | T22 | P1 | Säkerhetstext i AI-instruktioner | – | Innehåller regeln om blodsocker och om insulin och dosering | Gräns G1, G2 | ✅ Godkänd |
 | T23 | P3 | Readiness före baslinje | 1 natt med klockdata | "Beräknas efter 4 nätter (1 av 4)" | 3.37 | ✅ Godkänd |
 | T24 | P1 | Utrustning i önskemålet är ett krav | Önskemål "Helkropp, skivstång, hantlar, kabel, kroppsvikt". Låtsas-AI föreslår knäböj i smithmaskin. | Prompten säger ENDAST de valda. Nytt försök görs. Smithmaskin tas bort, de tillåtna övningarna blir kvar. Negation ("utan smithmaskin") fungerar. | 3.40.8 | ✅ Godkänd |
-| T25 | P1 | Passförslag nämner inte blodsocker | Låtsas-AI skriver "om dagsform och blodsocker tillåter" | Prompten förbjuder det. Inget blodsocker i förslaget. Resten av tipset finns kvar. | 3.40.8 (gräns G2) | ✅ Godkänd |
+| T25 | P1 | Blodsockerhistoriken når dynamiskt pass | Pass med påhittat blodsocker. Låtsas-AI nämner blodsocker. | Historiken finns i prompten och AI:ns text om blodsocker visas oförändrad. Regeln om dosering skickas med. | 3.40.9 (3.40.8 tog felaktigt bort blodsocker) | ✅ Godkänd |
 
 ## Manuella testfall
 

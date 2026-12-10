@@ -337,17 +337,18 @@ def t24(pg, url):
     check(r == [None, ["smith"], False], "tolkningen av önskemål är fel: %s" % r)
 
 
-@test("T25", "Passförslag nämner aldrig blodsocker")
+@test("T25", "Blodsockerhistoriken skickas med till dynamiskt pass och säkerhetsregeln följer med")
 def t25(pg, url):
-    boot(pg, url, setup="localStorage.setItem('minform_ai',JSON.stringify({key:'sk-test'}));db.train={mode:'dynamic',archive:[]};" + hist_js([(3, [("Bänkpress", [(40, 8)], None)])]))
-    pg.evaluate("() => {" + EQ_MOCK + "; show('train'); trainModeRender(); }")
+    boot(pg, url, setup="localStorage.setItem('minform_ai',JSON.stringify({key:'sk-test'}));localStorage.setItem('minform_ns',JSON.stringify({url:'https://ns.example'}));db.train={mode:'dynamic',archive:[]};" + hist_js([(3, [("Bänkpress", [(40, 8)], None)])]) + ";db.history[0].bg={n:20,s:8.1,e:5.2,mn:5.0,mx:8.3,sd:'down'}")
+    pg.evaluate("() => {" + EQ_MOCK + "; window.fetch=async()=>({ok:true,status:200,json:async()=>[]}); show('train'); trainModeRender(); }")
     pg.wait_for_timeout(300)
     pg.evaluate("() => aiWorkout()")
     pg.wait_for_timeout(1500)
-    check("Nämn aldrig blodsocker" in pg.evaluate("() => window.__p[0]"), "prompten förbjuder inte blodsocker")
-    body = pg.inner_text("#aiBody")
-    check(not re.search("blodsocker|glukos", body, re.I), "blodsocker nämns i förslaget: %s" % body[:300])
-    check("Öka till 52,5 kg om dagsform tillåter." in body, "tipset blev fel efter rensning")
+    p = pg.evaluate("() => window.__p[0]")
+    check("[blodsocker: start 8.1" in p, "blodsockerhistoriken saknas i prompten")
+    check("Nämn aldrig blodsocker" not in p, "prompten förbjuder blodsocker")
+    check("blodsocker" in pg.inner_text("#aiBody").lower(), "AI:ns text om blodsocker togs bort")
+    check("insulin" in pg.evaluate("() => aiBase()"), "regeln om insulin/dosering saknas i AI-instruktionen")
 
 
 def main(argv):
