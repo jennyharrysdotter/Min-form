@@ -14,7 +14,7 @@ Testerna startar appen på en lokal webbserver i en vanlig Chromium-webbläsare 
 
 **Rutin vid ändring:** kör alla tester före varje publicering. Ett väsentligt fel som rättas ska få ett nytt testfall här och, när det går, ett körbart test i `tests/run_tests.py`. Har testerna inte kunnat köras ska det framgå i redovisningen av ändringen. En testbeskrivning räknas inte som ett genomfört test.
 
-**Senaste körning:** 2026-12-10 mot version 3.40.9: 25 av 25 godkända. T24 underkände version 3.40.7 och T25 underkänner 3.40.8, alltså fångar de felen. Samma dag gjordes en kontroll av att testerna faktiskt kan upptäcka fel. Fem fel planterades i en kopia av appen (fokusfiltret, hantelpar, extra rep på pigg dag, tidsformat för blodsocker och säkerhetstexten). Testerna T05, T08, T11, T13 och T22 underkände alla fem.
+**Senaste körning:** 2026-12-12 mot version 3.41: 26 av 26 godkända. T24 underkände 3.40.7, T25 underkänner 3.40.8 och T26 underkänner 3.40.9, alltså fångar de felen. Samma dag gjordes en kontroll av att testerna faktiskt kan upptäcka fel. Fem fel planterades i en kopia av appen (fokusfiltret, hantelpar, extra rep på pigg dag, tidsformat för blodsocker och säkerhetstexten). Testerna T05, T08, T11, T13 och T22 underkände alla fem.
 
 ## Prioritet
 
@@ -50,6 +50,7 @@ Testerna startar appen på en lokal webbserver i en vanlig Chromium-webbläsare 
 | T22 | P1 | Säkerhetstext i AI-instruktioner | – | Innehåller regeln om blodsocker och om insulin och dosering | Gräns G1, G2 | ✅ Godkänd |
 | T23 | P3 | Readiness före baslinje | 1 natt med klockdata | "Beräknas efter 4 nätter (1 av 4)" | 3.37 | ✅ Godkänd |
 | T24 | P1 | Utrustning i önskemålet är ett krav | Önskemål "Helkropp, skivstång, hantlar, kabel, kroppsvikt". Låtsas-AI föreslår knäböj i smithmaskin. | Prompten säger ENDAST de valda. Nytt försök görs. Smithmaskin tas bort, de tillåtna övningarna blir kvar. Negation ("utan smithmaskin") fungerar. | 3.40.8 | ✅ Godkänd |
+| T26 | P2 | Variation i dynamiska pass | Ett pass med 4 övningar. Önskemål via knapparna. Låtsas-AI upprepar samma övningar. | Nytt försök trots önskemål. Annat mönster vid nästa förslag. Förra förslaget räknas som upprepning. Övningslistan blandas. | 3.41 | ✅ Godkänd |
 | T25 | P1 | Blodsockerhistoriken når dynamiskt pass | Pass med påhittat blodsocker. Låtsas-AI nämner blodsocker. | Historiken finns i prompten och AI:ns text om blodsocker visas oförändrad. Regeln om dosering skickas med. | 3.40.9 (3.40.8 tog felaktigt bort blodsocker) | ✅ Godkänd |
 
 ## Manuella testfall
@@ -74,5 +75,6 @@ Dessa kan inte köras automatiskt, eftersom de kräver riktiga konton, en riktig
 ## Kända luckor
 
 - Readiness under 30, sömn under 60 och regeln om två pass i rad under målet har inga körbara test ännu. Det har inte heller "lätt", "tungt", omräkning från 1RM, assisterade övningar, vätskemålet eller `ghDue` före kl 06.
+- Hur varierade passen blir med riktig AI går bara att bedöma i verklig användning.
 - Om AI:n faktiskt följer säkerhetsreglerna går bara att bedöma manuellt (M07). T22 kontrollerar endast att instruktionen skickas.
 - Testerna körs inte automatiskt vid publicering. De körs av den som ändrar.

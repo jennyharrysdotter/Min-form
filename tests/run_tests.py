@@ -351,6 +351,29 @@ def t25(pg, url):
     check("insulin" in pg.evaluate("() => aiBase()"), "regeln om insulin/dosering saknas i AI-instruktionen")
 
 
+@test("T26", "Dynamiska pass varierar: nytt mönster per förslag, kontroll mot upprepning även med önskemål")
+def t26(pg, url):
+    boot(pg, url, setup="localStorage.setItem('minform_ai',JSON.stringify({key:'sk-test'}));db.train={mode:'dynamic',archive:[]};" + hist_js([(2, [("Bänkpress", [(40, 8)], None), ("Knäböj", [(50, 8)], None), ("Skivstångsrodd", [(40, 8)], None), ("Militärpress", [(25, 8)], None)])]))
+    pg.evaluate("""() => { window.__p=[]; window.aiCall=async(b,u,j)=>{window.__p.push(u);
+        return {name:'P',why:'x',exercises:[{name:'Bänkpress',sets:3,reps:'8'},{name:'Knäböj',sets:3,reps:'8'},{name:'Skivstångsrodd',sets:3,reps:'8'},{name:'Militärpress',sets:3,reps:'8'},{name:'Hammercurl',sets:3,reps:'10'}]}}; show('train'); trainModeRender(); }""")
+    pg.wait_for_timeout(300)
+    pg.fill("#aiWish", "Helkropp, hantlar, skivstång")
+    pg.evaluate("() => aiWorkout()")
+    pg.wait_for_timeout(1200)
+    ps = pg.evaluate("() => window.__p")
+    check(len(ps) == 2 and "VIKTIGT: Ditt förra förslag upprepade" in ps[1], "ingen kontroll mot upprepning när önskemål finns")
+    pg.evaluate("() => aiWorkout()")
+    pg.wait_for_timeout(1200)
+    ps = pg.evaluate("() => window.__p")
+    pat = [re.search(r"mönster ([A-E]):", x).group(1) for x in (ps[0], ps[2])]
+    check(pat[0] != pat[1], "samma mönster två förslag i rad: %s" % pat)
+    check("Hammercurl" in ps[2].split("Övningar från de senaste passen:")[1][:400], "förra förslaget räknas inte vid 'Ge ett annat förslag'")
+    lists = [x.split("ordningen betyder ingenting): ")[1].split(".\n")[0] for x in (ps[0], ps[2])]
+    a0, a1 = lists[0].split(", "), lists[1].split(", ")
+    check(len(a0) > 50 and a0[:10] != a1[:10] and len(set(a0) & set(a1)) > 0.9 * len(a0), "övningslistan blandas inte")
+    check(pg.evaluate("() => db.varyN") == 2, "räknaren för mönster sparas inte")
+
+
 def main(argv):
     want = [a.upper() for a in argv] or list(TESTS)
     httpd, url = serve()
